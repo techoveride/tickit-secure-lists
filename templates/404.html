@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="card confirm">
+  <h1>Page not found</h1>
+  <p>That page doesn't exist, or it isn't yours to see.</p>
+  <p><a class="btn btn-primary" href="{% url 'todos:index' %}">Back to my lists</a></p>
+</section>
+{% endblock %}

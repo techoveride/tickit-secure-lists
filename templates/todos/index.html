@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My lists{% endblock %}
+{% block content %}
+<h1>My lists</h1>
+
+<form method="post" class="inline-form card" novalidate>
+  {% csrf_token %}
+  <label for="{{ form.name.id_for_label }}" class="visually-hidden">New list name</label>
+  <input type="text" name="name" id="{{ form.name.id_for_label }}" maxlength="100"
+         placeholder="New list name, e.g. Groceries" value="{{ form.name.value|default_if_none:'' }}"
+         {% if form.name.errors %}aria-invalid="true" aria-describedby="new-list-errors"{% endif %} required>
+  <button type="submit" class="btn btn-primary">Create list</button>
+  {% if form.name.errors %}
+    <ul class="field-errors" id="new-list-errors">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+</form>
+
+{% if lists %}
+  <ul class="list-grid">
+    {% for l in lists %}
+      <li>
+        <a class="card list-card" href="{% url 'todos:detail' l.pk %}">
+          <span class="list-name">{{ l.name }}</span>
+          <span class="badge{% if l.open_count == 0 %} badge-clear{% endif %}">
+            {{ l.open_count }} open
+          </span>
+          <span class="muted small">{{ l.item_count }} item{{ l.item_count|pluralize }} in total</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty card">
+    <p><strong>No lists yet.</strong></p>
+    <p class="muted">Type a name above and press <em>Create list</em> to get started.</p>
+  </div>
+{% endif %}
+{% endblock %}

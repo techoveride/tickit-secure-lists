@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'todos:index' %}">← All lists</a></p>
+
+<div class="list-head">
+  <h1>{{ todo_list.name }}</h1>
+  <span class="badge{% if todo_list.open_count == 0 %} badge-clear{% endif %}" aria-label="{{ todo_list.open_count }} open items">
+    {{ todo_list.open_count }} open
+  </span>
+</div>
+
+<div class="list-actions">
+  <details class="rename">
+    <summary class="btn btn-ghost">Rename</summary>
+    <form method="post" action="{% url 'todos:rename' todo_list.pk %}" class="inline-form">
+      {% csrf_token %}
+      <input type="hidden" name="show" value="{{ show }}">
+      <label for="rename-input" class="visually-hidden">New name for this list</label>
+      <input type="text" id="rename-input" name="name" value="{{ todo_list.name }}" maxlength="100" required>
+      <button type="submit" class="btn btn-primary">Save name</button>
+    </form>
+  </details>
+  <a class="btn btn-danger-ghost" href="{% url 'todos:delete' todo_list.pk %}">Delete list</a>
+</div>
+
+<form method="post" action="{% url 'todos:add_item' todo_list.pk %}" class="inline-form card add-item" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="show" value="{{ show }}">
+  <label for="new-item" class="visually-hidden">New item</label>
+  <input type="text" id="new-item" name="text" maxlength="500" placeholder="Add an item, e.g. Buy milk" required autofocus>
+  <button type="submit" class="btn btn-primary">Add</button>
+</form>
+
+<nav class="filters" aria-label="Filter items">
+  <a href="?show=all" {% if show == "all" %}aria-current="page"{% endif %}>All ({{ todo_list.item_count }})</a>
+  <a href="?show=open" {% if show == "open" %}aria-current="page"{% endif %}>Open ({{ todo_list.open_count }})</a>
+  <a href="?show=done" {% if show == "done" %}aria-current="page"{% endif %}>Done ({{ done_count }})</a>
+</nav>
+
+{% if items %}
+  <ul class="items">
+    {% for item in items %}
+      <li class="item{% if item.done %} is-done{% endif %}">
+        <form method="post" action="{% url 'todos:toggle_item' todo_list.pk item.pk %}" class="toggle">
+          {% csrf_token %}
+          <input type="hidden" name="show" value="{{ show }}">
+          <button type="submit" class="check" aria-pressed="{{ item.done|yesno:'true,false' }}"
+                  title="{% if item.done %}Mark as not done{% else %}Mark as done{% endif %}">
+            <span class="visually-hidden">{% if item.done %}Mark as not done{% else %}Mark as done{% endif %}: {{ item.text }}</span>
+            <span aria-hidden="true">{% if item.done %}✓{% endif %}</span>
+          </button>
+        </form>
+
+        <span class="item-text">{% if item.done %}<s>{{ item.text }}</s>{% else %}{{ item.text }}{% endif %}</span>
+
+        <div class="item-actions">
+          <details class="edit">
+            <summary class="btn btn-small btn-ghost">Edit<span class="visually-hidden">: {{ item.text }}</span></summary>
+            <form method="post" action="{% url 'todos:edit_item' todo_list.pk item.pk %}" class="inline-form">
+              {% csrf_token %}
+              <input type="hidden" name="show" value="{{ show }}">
+              <label for="edit-{{ item.pk }}" class="visually-hidden">Edit item text</label>
+              <input type="text" id="edit-{{ item.pk }}" name="text" value="{{ item.text }}" maxlength="500" required>
+              <button type="submit" class="btn btn-small btn-primary">Save</button>
+            </form>
+          </details>
+          <form method="post" action="{% url 'todos:delete_item' todo_list.pk item.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="show" value="{{ show }}">
+            <button type="submit" class="btn btn-small btn-danger-ghost">Delete<span class="visually-hidden">: {{ item.text }}</span></button>
+          </form>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty card">
+    {% if show == "open" %}<p>Nothing open. Nice work!</p>
+    {% elif show == "done" %}<p>No done items yet.</p>
+    {% else %}<p><strong>This list is empty.</strong></p><p class="muted">Add your first item above.</p>{% endif %}
+  </div>
+{% endif %}
+
+{% if done_count %}
+  <form method="post" action="{% url 'todos:clear_completed' todo_list.pk %}" class="clear-done">
+    {% csrf_token %}
+    <input type="hidden" name="show" value="{{ show }}">
+    <button type="submit" class="btn btn-ghost">Clear {{ done_count }} completed</button>
+  </form>
+{% endif %}
+{% endblock %}

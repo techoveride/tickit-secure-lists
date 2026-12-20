@@ -1,0 +1,15 @@
+# Secrets and local data
+.env
+*.sqlite3
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Build output
+staticfiles/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

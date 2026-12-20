@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ todo_list.name }}{% endblock %}
+{% block content %}
+<section class="card confirm">
+  <h1>Delete “{{ todo_list.name }}”?</h1>
+  <p>This deletes the list and all {{ todo_list.items.count }} of its items. You can't undo this.</p>
+  <form method="post" class="confirm-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete this list</button>
+    <a class="btn btn-ghost" href="{% url 'todos:detail' todo_list.pk %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

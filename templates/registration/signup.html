@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Create your account</h1>
+  <p class="muted">Pick a username and a password of at least 8 characters.</p>
+
+  {% if form.non_field_errors %}
+    <div class="alert" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.username show_help=True %}
+    {% include "includes/field.html" with field=form.password1 %}
+    {% include "includes/field.html" with field=form.password2 %}
+    <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+  </form>
+  <p class="switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}
