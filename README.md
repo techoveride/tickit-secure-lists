@@ -2,7 +2,7 @@
 
 Tickit is my ATF warmup project. It is a simple to-do list app. Each person signs up, keeps their own lists and ticks items off. The lists are saved on the server, so they show up on any browser or device.
 
-- **Live app:** `https://<your-service>.onrender.com` (I add this after deploying)
+- **Live app:** https://tickit-secure-lists.onrender.com
 - **Source:** this repository
 
 ## What I built
