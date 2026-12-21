@@ -1,0 +1,22 @@
+name: Keep warm
+
+# Render's free web service sleeps after 15 minutes with no visits, and the
+# next visit then takes about a minute. This job visits /healthz every 10
+# minutes so the app stays awake while the judges are testing it.
+# Set the repository variable APP_URL (Settings > Secrets and variables >
+# Actions > Variables), for example https://tickit-secure-lists.onrender.com.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.APP_URL != '' }}
+    steps:
+      - name: Visit the health check
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 "${{ vars.APP_URL }}/healthz"
