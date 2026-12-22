@@ -22,4 +22,5 @@ jobs:
         env:
           APP_URL: ${{ vars.APP_URL }}
         # ${APP_URL%/} drops a trailing slash so the path stays /healthz.
-        run: curl --fail --silent --show-error --max-time 120 --retry 2 "${APP_URL%/}/healthz"
+        # A sleeping app answers 502 for up to a minute while it wakes, so keep retrying for up to 3 minutes.
+        run: curl --fail --silent --show-error --max-time 60 --retry 15 --retry-delay 10 --retry-max-time 180 "${APP_URL%/}/healthz"
