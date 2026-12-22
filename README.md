@@ -101,7 +101,7 @@ There are 38 tests. They cover sign-up, login, logout, session persistence, erro
 
 Each later push to the main branch deploys again.
 
-5. Optional: to stop the app from sleeping, add a repository variable on GitHub called `APP_URL` with the live address (Settings > Secrets and variables > Actions > Variables). The keep-warm job then visits the app every 10 minutes.
+5. Optional: to stop the app from sleeping, add a repository variable on GitHub called `APP_URL` with the live address (Settings > Secrets and variables > Actions > Variables). The keep-warm job then asks GitHub to visit the app every 10 minutes, though GitHub may run it less often.
 
 ### Environment variables
 
@@ -128,7 +128,7 @@ render.yaml, build.sh      Render deployment
 
 ## Known issues and limits
 
-- **Sleep time on the free plan:** Render's free web service goes to sleep after 15 minutes with no visits. The next visit wakes it up, and that first page can take about a minute to load. The pages after it load fast. To keep it awake, `.github/workflows/keep-warm.yml` visits `/healthz` every 10 minutes once the `APP_URL` repository variable is set. GitHub can run scheduled jobs late, so a slow first load can still happen now and then. Render's paid plan removes the sleep.
+- **Sleep time on the free plan:** Render's free web service goes to sleep after 15 minutes with no visits. The next visit wakes it up, and that first page can take about a minute to load. The pages after it load fast. To help, `.github/workflows/keep-warm.yml` asks GitHub to visit `/healthz` every 10 minutes once the `APP_URL` repository variable is set. In practice GitHub ran it much less often, sometimes hours apart, so a slow first load can still happen. Render's paid plan removes the sleep.
 - **Database lifetime:** Render's free Postgres expires 30 days after it is created. To keep the app longer, upgrade the database or point `DATABASE_URL` at another Postgres host, such as Neon. Then redeploy.
 - **Throttle by username:** someone who knows a username can fail logins on purpose and block that account for 15 minutes. Throttling by IP address too needs care behind Render's proxy, so I left it out of this warmup.
 - **No password reset or email:** accounts use only a username and a password. A forgotten password can't be recovered yet.
