@@ -19,4 +19,7 @@ jobs:
     if: ${{ vars.APP_URL != '' }}
     steps:
       - name: Visit the health check
-        run: curl --fail --silent --show-error --max-time 120 --retry 2 "${{ vars.APP_URL }}/healthz"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        # ${APP_URL%/} drops a trailing slash so the path stays /healthz.
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 "${APP_URL%/}/healthz"
