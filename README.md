@@ -32,14 +32,22 @@ Tickit is my ATF warmup project. It is a simple to-do list app. Each person sign
 - Filter a list by All, Open and Done. A "Clear completed" button removes done items.
 - GitHub Actions runs the tests on every push (`.github/workflows/ci.yml`).
 - Accessibility. The app works with the keyboard alone and without JavaScript. It has a skip link, clear focus rings, screen-reader labels on every button and 44px touch targets.
-- Dark mode. It follows the device setting.
+- Dark mode. It follows the device setting, and a switch in the header lets you pick light or dark. The choice is saved in the browser.
+
+**Extra touches for first-time users**
+- A welcome guide on the lists page shows three steps: create a list, add items, tick them off. Each step gets a tick as you finish it. The guide goes away after your first done item, or when you press "Hide guide". The **?** button in the header brings it back.
+- Hover tips explain each button, such as "Mark as done" or "Delete this list and all its items". They also show when you reach a button with the keyboard.
+- A pop-up message (snackbar) confirms when you tick off an item, reopen one, or finish a whole list. It closes by itself after a few seconds.
+- Each list shows a progress bar of done items.
+- Buttons, cards and checkboxes react on hover and on click.
+- The app still works with JavaScript turned off. The script only adds the theme switch, closes pop-ups and asks before clearing done items.
 
 ## Stack and hosting
 
 | Part | Choice | Why |
 | --- | --- | --- |
 | Language and framework | Python 3.13, Django 5.2 LTS | Django has tested login, sessions, CSRF protection and an ORM built in. 5.2 is supported until 2028 |
-| Pages | Django templates and plain CSS, rendered on the server | No JavaScript needed. Fast on phones. Less to attack |
+| Pages | Django templates, plain CSS and a little plain JavaScript | Works without JavaScript. Fast on phones. Less to attack |
 | Database | PostgreSQL on Render, SQLite for local work | Picked by `DATABASE_URL` |
 | Password hashing | Argon2id (`argon2-cffi`) | OWASP's first choice for storing passwords |
 | Web server | Gunicorn, with WhiteNoise for static files | The usual production setup for Django |
@@ -90,7 +98,7 @@ Open http://127.0.0.1:8000, sign up and create a list.
 python manage.py test
 ```
 
-There are 38 tests. They cover sign-up, login, logout, session persistence, error messages and login throttling. They also cover every list and item action, filters, HTML escaping, CSRF rejection and security headers. One group of tests has a second user try to read or change the first user's lists and items.
+There are 45 tests. They cover sign-up, login, logout, session persistence, error messages and login throttling. They also cover every list and item action, filters, the welcome guide, the pop-up messages, HTML escaping, CSRF rejection and security headers. One group of tests has a second user try to read or change the first user's lists and items.
 
 ## Deploy on Render
 

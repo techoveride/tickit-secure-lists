@@ -9,6 +9,7 @@ only, and Django's CSRF middleware protects every POST.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import Truncator
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import ItemForm, TodoListForm
@@ -48,7 +49,32 @@ def index(request):
     else:
         form = TodoListForm()
     lists = TodoList.objects.owned_by(request.user).with_counts()
-    return render(request, "todos/index.html", {"lists": lists, "form": form})
+    return render(request, "todos/index.html", {"lists": lists, "form": form, **_welcome(request, lists)})
+
+
+def _welcome(request, lists):
+    """The getting-started guide stays until the user ticks off a first item or hides it."""
+    items = Item.objects.filter(todo_list__owner=request.user)
+    has_list = lists.exists()
+    has_item = has_list and items.exists()
+    has_done = has_item and items.filter(done=True).exists()
+    asked = request.GET.get("tips") == "1"
+    hidden = request.session.get("hide_welcome", False)
+    return {
+        "show_welcome": asked or not (has_done or hidden),
+        "welcome_steps": [
+            ("Create a list", "Type a name like “Groceries” below and press Create list.", has_list),
+            ("Add items", "Open the list and type each thing you need to do.", has_item),
+            ("Tick them off", "Press the circle next to an item when it's done.", has_done),
+        ],
+    }
+
+
+@login_required
+@require_POST
+def hide_welcome(request):
+    request.session["hide_welcome"] = True
+    return redirect("todos:index")
 
 
 @login_required
@@ -72,7 +98,7 @@ def detail(request, list_id):
             "show": show,
             "item_form": ItemForm(),
             "rename_form": TodoListForm(instance=todo_list),
-            "done_count": todo_list.item_count - todo_list.open_count,
+            "done_count": todo_list.done_count,
         },
     )
 
@@ -137,6 +163,14 @@ def toggle_item(request, list_id, item_id):
     item = _get_item(request, list_id, item_id)
     item.done = not item.done
     item.save(update_fields=["done", "updated_at"])
+    text = Truncator(item.text).chars(60)
+    if item.done:
+        if not item.todo_list.items.filter(done=False).exists():
+            messages.success(request, f"All done in “{item.todo_list.name}”. Nice work!")
+        else:
+            messages.success(request, f"Done: “{text}” is ticked off.")
+    else:
+        messages.info(request, f"“{text}” is open again.")
     return _back_to_list(item.todo_list, request)
 
 

@@ -10,6 +10,7 @@ class TodoListQuerySet(models.QuerySet):
     def with_counts(self):
         return self.annotate(
             open_count=Count("items", filter=Q(items__done=False)),
+            done_count=Count("items", filter=Q(items__done=True)),
             item_count=Count("items"),
         )
 

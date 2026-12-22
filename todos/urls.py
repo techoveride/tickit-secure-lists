@@ -6,6 +6,7 @@ app_name = "todos"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("welcome/hide/", views.hide_welcome, name="hide_welcome"),
     path("lists/<int:list_id>/", views.detail, name="detail"),
     path("lists/<int:list_id>/rename/", views.rename_list, name="rename"),
     path("lists/<int:list_id>/delete/", views.delete_list, name="delete"),

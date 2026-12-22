@@ -209,3 +209,56 @@ class HeadersTests(BaseTodoTest):
     def test_health_check(self):
         self.client.logout()
         self.assertEqual(self.client.get("/healthz").content, b"ok")
+
+
+class WelcomeGuideTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("newbie", password=PASSWORD)
+        self.client.force_login(self.user)
+
+    def test_new_user_sees_guide_with_no_steps_done(self):
+        resp = self.client.get(reverse("todos:index"))
+        self.assertContains(resp, "Welcome to Tickit, newbie")
+        self.assertEqual([done for _, _, done in resp.context["welcome_steps"]], [False, False, False])
+
+    def test_steps_tick_off_and_guide_goes_after_first_done_item(self):
+        tl = TodoList.objects.create(owner=self.user, name="Home")
+        item = Item.objects.create(todo_list=tl, text="Sweep")
+        resp = self.client.get(reverse("todos:index"))
+        self.assertEqual([done for _, _, done in resp.context["welcome_steps"]], [True, True, False])
+        item.done = True
+        item.save()
+        self.assertNotContains(self.client.get(reverse("todos:index")), "Welcome to Tickit")
+
+    def test_hide_guide_and_show_again_with_help_link(self):
+        self.assertEqual(self.client.get(reverse("todos:hide_welcome")).status_code, 405)
+        self.client.post(reverse("todos:hide_welcome"))
+        self.assertNotContains(self.client.get(reverse("todos:index")), "Welcome to Tickit")
+        self.assertContains(self.client.get(reverse("todos:index") + "?tips=1"), "Welcome to Tickit")
+
+    def test_other_users_items_do_not_tick_my_steps(self):
+        other = User.objects.create_user("other", password=PASSWORD)
+        tl = TodoList.objects.create(owner=other, name="Theirs")
+        Item.objects.create(todo_list=tl, text="x", done=True)
+        resp = self.client.get(reverse("todos:index"))
+        self.assertEqual([done for _, _, done in resp.context["welcome_steps"]], [False, False, False])
+
+
+class ToastTests(BaseTodoTest):
+    def test_ticking_an_item_shows_a_done_toast(self):
+        url = reverse("todos:toggle_item", args=[self.list.pk, self.open_item.pk])
+        resp = self.client.post(url, follow=True)
+        self.assertContains(resp, "toast-success")
+        self.assertContains(resp, "All done in “Groceries”")
+
+    def test_ticking_one_of_several_and_reopening(self):
+        Item.objects.create(todo_list=self.list, text="Eggs")
+        url = reverse("todos:toggle_item", args=[self.list.pk, self.open_item.pk])
+        self.assertContains(self.client.post(url, follow=True), "Done: “Milk” is ticked off.")
+        self.assertContains(self.client.post(url, follow=True), "“Milk” is open again.")
+
+    def test_page_has_no_inline_scripts_or_styles(self):
+        html = self.client.get(reverse("todos:detail", args=[self.list.pk])).content.decode()
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("style=", html)
+        self.assertIn("js/theme-init", html)
